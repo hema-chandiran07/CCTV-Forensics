@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+
+# Secrets and local config (never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Evidence, videos, datasets, trained models
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.dav
+data/
+evidence/
+*.pt
+*.onnx
+
+# Editor and tool folders
+.vscode/
+.kilo/
+.idea/
