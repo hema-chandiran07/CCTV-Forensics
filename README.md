@@ -28,6 +28,15 @@ Open http://127.0.0.1:8000/docs to see the API.
 cd backend
 uv run pytest
 ```
+## Check code quality
+
+```
+cd backend
+uv run ruff format .
+uv run ruff check .
+uv run mypy app tests
+uv run pytest
+```
 
 ## Documentation
 
