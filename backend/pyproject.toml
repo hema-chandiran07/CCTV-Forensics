@@ -4,6 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.168.4",
+    "pydantic-settings>=2.16.4",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -32,3 +33,4 @@ select = ["E", "F", "I", "UP", "B", "S"]
 [tool.mypy]
 strict = true
 python_version = "3.13"
+plugins = ["pydantic.mypy"]
