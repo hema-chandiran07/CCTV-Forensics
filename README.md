@@ -5,18 +5,38 @@ and detection of possible video manipulation. Final-year project.
 
 ## Status
 
-Initial setup done: backend skeleton with a health endpoint and one passing test.
+Initial setup in progress: backend skeleton with a health endpoint, settings,
+tests, and a PostgreSQL database in Docker.
 
 ## Requirements
 
 - Python 3.13
 - [uv](https://docs.astral.sh/uv/)
+- Docker Desktop
+
+## Install the Python packages
+
+```
+cd backend
+uv sync
+```
+
+The package list is in `backend/pyproject.toml`.
+
+## Start the database
+
+```
+copy .env.example .env
+docker compose up -d
+```
+
+Then open `.env` and set your own `POSTGRES_PASSWORD` (letters and digits only).
+The database listens on `localhost:5433`.
 
 ## Run the backend
 
 ```
 cd backend
-uv sync
 uv run uvicorn app.main:app --reload
 ```
 
@@ -28,6 +48,7 @@ Open http://127.0.0.1:8000/docs to see the API.
 cd backend
 uv run pytest
 ```
+
 ## Check code quality
 
 ```
@@ -41,3 +62,4 @@ uv run pytest
 ## Documentation
 
 - [docs/srs.md](docs/srs.md): software requirements specification
+- [CONTRIBUTING.md](CONTRIBUTING.md): how we work as a team
