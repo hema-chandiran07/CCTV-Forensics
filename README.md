@@ -28,9 +28,12 @@ The package list is in `backend/pyproject.toml`.
 ```
 copy .env.example .env
 docker compose up -d
+cd backend
+uv run alembic upgrade head
 ```
 
-Then open `.env` and set your own `POSTGRES_PASSWORD` (letters and digits only).
+Open `.env` first and set your own `POSTGRES_PASSWORD` and `APP_DB_PASSWORD`
+(letters and digits only, and different from each other).
 The database listens on `localhost:5433`.
 
 ## Run the backend
