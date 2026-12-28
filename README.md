@@ -45,6 +45,16 @@ uv run uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000/docs to see the API.
 
+## Endpoints so far
+
+| Method | Path | Meaning |
+|---|---|---|
+| GET | `/api/v1/health` | the process is running |
+| GET | `/api/v1/ready` | the process can reach its database |
+| GET | `/api/v1/version` | which version is running |
+
+Every response carries an `X-Request-ID` header, and every log line is JSON.
+
 ## Run the tests
 
 ```
