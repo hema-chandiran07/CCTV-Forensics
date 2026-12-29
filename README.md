@@ -6,70 +6,99 @@ and detection of possible video manipulation. Final-year project.
 ## Status
 
 Initial setup in progress: backend skeleton (health endpoints, settings, JSON logging,
-tests), a PostgreSQL database in Docker with append-only custody tables, and a React
-frontend with a status page.
+tests), a PostgreSQL database with append-only custody tables, a React frontend with
+a status page, and Docker images so the whole system starts with one command.
 
 ## Requirements
 
-- Python 3.13
-- [uv](https://docs.astral.sh/uv/)
 - Docker Desktop
-- Node.js 20.19+ (or 22.12+) and npm, for the frontend
+- Git
 
-## Install the packages
+To develop (not needed just to run it):
 
-Backend:
+- Python 3.13 and [uv](https://docs.astral.sh/uv/)
+- Node.js 20.19+ (or 22.12+) and npm
+
+## Quick start: run everything in Docker
+
+```
+git clone https://github.com/hema-chandiran07/CCTV-Forensics.git
+cd CCTV-Forensics
+copy .env.example .env
+```
+
+(On macOS or Linux use `cp` instead of `copy`.)
+
+Open `.env` and set your own `POSTGRES_PASSWORD` and `APP_DB_PASSWORD`
+(letters and digits only, and different from each other). Then:
+
+```
+docker compose up -d --build
+```
+
+| What | Address |
+|---|---|
+| Web app (status page) | http://localhost:8080 |
+| API docs | http://localhost:8000/docs |
+| Database (for pgAdmin or psql) | 127.0.0.1:5433 |
+
+Startup order: database, then a one-time migration job, then the API, then the web app.
+All ports are published to your own machine only.
+
+Useful commands:
+
+```
+docker compose ps -a          # what is running
+docker compose logs -f api    # follow the API log
+docker compose up -d --build  # rebuild after changing code
+docker compose down           # stop and remove containers (your data is kept)
+```
+
+`docker compose down -v` also deletes the database. Use it only to start from scratch.
+
+## Development mode
+
+Run only the database in Docker, and the API and frontend on your own machine.
+First stop the containers that use the same ports:
+
+```
+docker compose stop api web
+docker compose up -d db
+```
+
+Install the packages:
 
 ```
 cd backend
 uv sync
-```
-
-The package list is in `backend/pyproject.toml`.
-
-Frontend:
-
-```
-cd frontend
+cd ../frontend
 npm install
 ```
 
-The package list is in `frontend/package.json`.
-
-## Start the database
+Create the tables:
 
 ```
-copy .env.example .env
-docker compose up -d
-cd backend
+cd ../backend
 uv run alembic upgrade head
 ```
 
-Open `.env` first and set your own `POSTGRES_PASSWORD` and `APP_DB_PASSWORD`
-(letters and digits only, and different from each other).
-The database listens on `127.0.0.1:5433`.
-
-## Run the backend
+Run the backend:
 
 ```
-cd backend
 uv run uvicorn app.main:app --reload
 ```
 
 Open http://127.0.0.1:8000/docs to see the API.
 
-## Run the frontend
-
-The frontend calls the API, so start the backend first.
+Run the frontend (in a second terminal; it needs the backend running):
 
 ```
 cd frontend
 npm run dev
 ```
 
-Open http://localhost:5173/. The page shows three status lights (API, database, version).
-In development, Vite forwards every `/api` request to the backend on port 8000,
-so no CORS setup is needed.
+Open http://localhost:5173/. In development, Vite forwards every `/api` request to
+the backend on port 8000, so no CORS setup is needed.
 
 ## Endpoints so far
 
@@ -88,7 +117,7 @@ cd backend
 uv run pytest
 ```
 
-The database tests need the database running (`docker compose up -d`).
+The database tests need the database running (`docker compose up -d db`).
 Without it they are skipped, not failed.
 
 ## Check code quality

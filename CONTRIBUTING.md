@@ -2,8 +2,8 @@
 
 ## First-time setup
 
-1. Install Python 3.13, uv, Git, Docker Desktop, and Node.js 20.19+ (or 22.12+).
-2. Clone and install:
+1. Install Git, Docker Desktop, Python 3.13 with uv, and Node.js 20.19+ (or 22.12+).
+2. Clone and configure:
 
 ```
 git clone https://github.com/hema-chandiran07/CCTV-Forensics.git
@@ -13,20 +13,28 @@ copy .env.example .env
 
 3. Open `.env` and set your own `POSTGRES_PASSWORD` and `APP_DB_PASSWORD`
    (letters and digits only, and different from each other).
-4. Start the database and install both sides:
+4. Check that the whole system starts:
 
 ```
-docker compose up -d
+docker compose up -d --build
+```
+
+Open http://localhost:8080. All three status lights should be green.
+
+5. Switch to development mode and check the tests:
+
+```
+docker compose stop api web
 cd backend
 uv sync
-uv run alembic upgrade head
 uv run pytest
 cd ../frontend
 npm install
 ```
 
 If `pytest` shows `31 passed`, you are ready. If it shows `skipped`, the database
-is not running: check `docker compose ps`.
+is not running: check `docker compose ps`. See the README for how to run the
+backend and frontend while developing.
 
 ## Branches
 
