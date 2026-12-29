@@ -115,7 +115,8 @@ jobs:
 
       - name: Check the API through the web server
         run: |
-          curl --fail --retry 15 --retry-delay 2 --retry-connrefused \
+          curl --fail --silent --show-error --max-time 5 \
+            --retry 30 --retry-delay 2 --retry-all-errors --retry-connrefused \
             http://127.0.0.1:8080/api/v1/ready
 
       - name: Show logs if something failed
