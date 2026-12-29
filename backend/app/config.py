@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     postgres_password: str
     postgres_db: str
     app_db_password: str
-    postgres_host: str = "localhost"
+    postgres_host: str = "127.0.0.1"
     postgres_port: int = 5433
 
     @property
