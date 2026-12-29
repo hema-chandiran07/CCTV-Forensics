@@ -1,5 +1,7 @@
 # CCTV-Forensics
 
+![CI](https://github.com/hema-chandiran07/CCTV-Forensics/actions/workflows/ci.yml/badge.svg)
+
 AI-powered CCTV video forensics: tamper-evident evidence storage, chain of custody,
 and detection of possible video manipulation. Final-year project.
 
@@ -7,7 +9,8 @@ and detection of possible video manipulation. Final-year project.
 
 Initial setup in progress: backend skeleton (health endpoints, settings, JSON logging,
 tests), a PostgreSQL database with append-only custody tables, a React frontend with
-a status page, and Docker images so the whole system starts with one command.
+a status page, Docker images so the whole system starts with one command, and
+automatic code checks (pre-commit hooks and GitHub Actions).
 
 ## Requirements
 
@@ -75,10 +78,16 @@ cd ../frontend
 npm install
 ```
 
-Create the tables:
+Turn on the commit checks (once per clone):
 
 ```
 cd ../backend
+uv run pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+Create the tables:
+
+```
 uv run alembic upgrade head
 ```
 
@@ -122,7 +131,11 @@ Without it they are skipped, not failed.
 
 ## Check code quality
 
-Backend (inside `backend/`):
+Formatting, linting and secret checks run **automatically on every `git commit`**
+(pre-commit hooks), and type checks run on `git push`. GitHub also runs every check on
+each push and pull request (see the CI badge above).
+
+To run the backend checks by hand (inside `backend/`):
 
 ```
 uv run ruff format .
@@ -131,7 +144,7 @@ uv run mypy app tests
 uv run pytest
 ```
 
-Frontend (inside `frontend/`):
+To run the frontend checks by hand (inside `frontend/`):
 
 ```
 npm run lint

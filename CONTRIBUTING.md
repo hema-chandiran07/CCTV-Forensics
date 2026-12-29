@@ -21,12 +21,13 @@ docker compose up -d --build
 
 Open http://localhost:8080. All three status lights should be green.
 
-5. Switch to development mode and check the tests:
+5. Switch to development mode, turn on the commit checks, and run the tests:
 
 ```
 docker compose stop api web
 cd backend
 uv sync
+uv run pre-commit install --hook-type pre-commit --hook-type pre-push
 uv run pytest
 cd ../frontend
 npm install
@@ -66,14 +67,29 @@ Example: `feat(api): add evidence upload endpoint`
 
 Make small commits, one idea each.
 
-## Before you push
+## Commit checks (pre-commit)
 
-Backend, in `backend/`. All four must pass:
+When you run `git commit`, hooks check your staged files: trailing spaces, final newline,
+valid YAML, large files, private keys, and `ruff` formatting and linting.
+Before `git push`, `mypy` runs as well.
+
+If a hook says `Failed` and `files were modified by this hook`, it fixed the files
+for you. Stage them again and repeat the same commit:
 
 ```
-uv run ruff format .
-uv run ruff check .
-uv run mypy app tests
+git add <the files>
+git commit -m "same message as before"
+```
+
+If a hook fails without modifying anything, read its message and fix the problem.
+Do not skip the hooks with `--no-verify`.
+
+## Before you push
+
+The hooks cover formatting, linting and type checks. Run the tests yourself
+(the database must be running), in `backend/`:
+
+```
 uv run pytest
 ```
 
@@ -84,11 +100,22 @@ npm run lint
 npm run build
 ```
 
+To run every backend check by hand:
+
+```
+uv run ruff format .
+uv run ruff check .
+uv run mypy app tests
+uv run pytest
+```
+
 ## Pull requests
 
 1. Push your branch: `git push -u origin feature/m1-upload`
 2. Open a pull request into `main` on GitHub.
-3. The other person reviews it. Merge only when the review is done and checks pass.
+3. Wait for the CI checks on the pull request to turn green. If one is red, open
+   "Details" to read the log and fix it. The other person reviews it. Merge only
+   when the review is done and CI is green.
 4. Delete the branch after merging, then `git switch main` and `git pull`.
 
 ## Adding a Python package
