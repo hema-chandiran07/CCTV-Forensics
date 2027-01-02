@@ -1,3 +1,4 @@
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -10,6 +11,12 @@ needs_ffmpeg = pytest.mark.skipif(
     shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None,
     reason="ffmpeg and ffprobe are not installed",
 )
+
+
+def test_ffmpeg_is_installed_when_running_in_ci() -> None:
+    """Without this, a CI runner missing FFmpeg would silently skip the tests below."""
+    if os.environ.get("CI"):
+        assert shutil.which("ffprobe") is not None, "CI must install FFmpeg"
 
 
 def _ffmpeg(*args: str) -> None:

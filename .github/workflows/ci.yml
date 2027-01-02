@@ -50,6 +50,9 @@ jobs:
       - name: Install packages
         run: uv sync --frozen
 
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Format check
         run: uv run ruff format --check .
 
