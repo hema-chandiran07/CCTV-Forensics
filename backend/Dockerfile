@@ -1,5 +1,10 @@
 FROM python:3.13-slim-bookworm
 
+# FFmpeg (ffprobe) checks that uploads really are videos.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ffmpeg \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install uv (pinned, so every build uses the same version).
 COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
