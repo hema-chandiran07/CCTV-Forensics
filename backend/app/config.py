@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     app_db_password: str
     postgres_host: str = "127.0.0.1"
     postgres_port: int = 5433
+    custody_signing_key: str = ""
 
     @property
     def database_url(self) -> str:

@@ -2,7 +2,7 @@
 
 import hashlib
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
@@ -30,7 +30,7 @@ def entry_fields(
     evidence_id: UUID | None,
     action: str,
     operator: str,
-    case_id: str,
+    case_id: str | None,
     ts_utc: datetime,
     client_ip: str | None,
     user_agent: str | None,
@@ -44,7 +44,7 @@ def entry_fields(
         "action": action,
         "operator": operator,
         "case_id": case_id,
-        "ts_utc": ts_utc.isoformat(timespec="microseconds"),
+        "ts_utc": ts_utc.astimezone(UTC).isoformat(timespec="microseconds"),
         "client_ip": client_ip,
         "user_agent": user_agent,
         "details": dict(details),

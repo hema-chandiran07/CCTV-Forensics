@@ -1,5 +1,5 @@
 import hashlib
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
@@ -67,3 +67,11 @@ def test_missing_optional_fields_are_null() -> None:
     e = make(evidence_id=None, client_ip=None, user_agent=None)
     assert e["evidence_id"] is None
     assert b'"client_ip":null' in canonical_json(e)
+
+
+def test_same_moment_in_another_timezone_gives_the_same_hash() -> None:
+    ist = timezone(timedelta(hours=5, minutes=30))
+    moment = datetime(2027, 1, 2, 12, 0, 0, tzinfo=UTC)
+    a = make(ts_utc=moment)
+    b = make(ts_utc=moment.astimezone(ist))
+    assert compute_entry_hash(GENESIS_HASH, a) == compute_entry_hash(GENESIS_HASH, b)
