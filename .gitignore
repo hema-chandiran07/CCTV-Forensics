@@ -26,7 +26,7 @@ dist/
 *.mov
 *.dav
 data/
-evidence/
+/evidence/
 *.pt
 *.onnx
 
