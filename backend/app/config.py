@@ -1,3 +1,4 @@
+from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -19,6 +20,11 @@ class Settings(BaseSettings):
     postgres_port: int = 5433
     custody_signing_key: str = ""
 
+    # Where evidence files are stored. In Docker this is set to /data/evidence.
+    evidence_dir: Path = ENV_FILE.parent / "data" / "evidence"
+    # Largest accepted upload (FR-ING: configurable). Default 4 GiB.
+    max_upload_bytes: int = 4 * 1024**3
+
     @property
     def database_url(self) -> str:
         """Owner connection. Used by migrations and admin work only."""
@@ -34,3 +40,9 @@ class Settings(BaseSettings):
             f"postgresql+psycopg://{APP_ROLE}:{self.app_db_password}"
             f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """One shared Settings object for the running API."""
+    return Settings()
