@@ -6,6 +6,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import Connection, create_engine, text
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 from app.config import Settings
 
@@ -65,3 +66,17 @@ def app_db(test_database: str) -> Iterator[Connection]:
     """Connection as the restricted runtime role, rolled back after every test."""
     settings = Settings().model_copy(update={"postgres_db": test_database})
     yield from _rolled_back_connection(settings.app_database_url)
+
+
+@pytest.fixture
+def session(db: Connection) -> Iterator[Session]:
+    """An ORM session as the owner. Everything it does is rolled back after the test."""
+    with Session(bind=db, join_transaction_mode="create_savepoint") as s:
+        yield s
+
+
+@pytest.fixture
+def app_session(app_db: Connection) -> Iterator[Session]:
+    """An ORM session as the restricted runtime role (what the real API uses)."""
+    with Session(bind=app_db, join_transaction_mode="create_savepoint") as s:
+        yield s
